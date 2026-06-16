@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Elite 114-2 · 英文複習測驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1e; --bg2:#0c1428;
+  --surface:#121a30; --surface2:#192342; --slot:#0e1830;
+  --line:#283355; --line-soft:#1f2a49;
+  --text:#e9edf9; --muted:#94a1c4; --muted2:#697699;
+  --primary:#37e0c8; --primary-dim:#1e9486; --primary-glow:rgba(55,224,200,.18);
+  --good:#34d399; --good-bg:rgba(52,211,153,.12); --good-line:rgba(52,211,153,.5);
+  --bad:#fb7185; --bad-bg:rgba(251,113,133,.12); --bad-line:rgba(251,113,133,.5);
+  --gold:#fbbf24;
+  --radius:16px;
+  --shadow:0 22px 60px -28px rgba(0,0,0,.85);
+  --font-ui:'Space Grotesk',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;
+  --font-body:'Inter',-apple-system,system-ui,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  color:var(--text);
+  background:var(--bg);
+  background-image:
+    radial-gradient(900px 500px at 12% -8%, rgba(55,224,200,.10), transparent 60%),
+    radial-gradient(800px 600px at 100% 0%, rgba(99,102,241,.10), transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+  background-attachment:fixed;
+  min-height:100dvh;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(circle at 50% 20%,#000,transparent 80%);
+}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 18px 64px}
+
+/* ---------- HUD ---------- */
+.hud{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:14px 16px;margin-bottom:18px;
+  background:linear-gradient(180deg,rgba(25,35,66,.7),rgba(18,26,48,.7));
+  border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-ui);font-weight:700;letter-spacing:.5px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 12px var(--primary)}
+.brand small{display:block;font-weight:500;font-size:11px;letter-spacing:2px;color:var(--muted2);text-transform:uppercase}
+.hud .spacer{flex:1}
+.counters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  font-family:var(--font-ui);font-size:13px;font-weight:600;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);display:inline-flex;gap:6px;align-items:center;white-space:nowrap;
+}
+.chip b{color:var(--text)}
+.chip.good{color:var(--good);border-color:var(--good-line)}
+.chip.bad{color:var(--bad);border-color:var(--bad-line)}
+.chip.score{color:var(--gold);border-color:rgba(251,191,36,.4)}
+.progress{height:5px;border-radius:999px;background:var(--line-soft);overflow:hidden;margin-top:14px}
+.progress > i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--primary-dim),var(--primary));
+  box-shadow:0 0 14px var(--primary-glow);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- Card ---------- */
+.card{
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px 22px;
+  animation:rise .4s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.badge{
+  font-family:var(--font-ui);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 11px;border-radius:8px;color:#04211d;background:var(--primary);white-space:nowrap;
+}
+.badge.alt{background:transparent;color:var(--primary);border:1px solid var(--primary-dim)}
+.qno{font-family:var(--font-ui);font-size:13px;color:var(--muted2);letter-spacing:1px}
+.qtext{font-size:18px;font-weight:600;margin:2px 0 14px;letter-spacing:.1px}
+.passage{
+  font-size:15px;color:#c7d0e8;background:var(--slot);border-left:3px solid var(--primary-dim);
+  border-radius:10px;padding:13px 15px;margin:0 0 16px;line-height:1.7;
+}
+.passage .topic{color:var(--primary);font-style:italic}
+.dialogue{font-size:15.5px;line-height:2;color:#cfd7ef}
+.dialogue .who{font-family:var(--font-ui);font-weight:700;color:var(--muted);margin-right:6px}
+
+/* ---------- MCQ ---------- */
+.options{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.opt{
+  display:flex;align-items:center;gap:13px;width:100%;text-align:left;cursor:pointer;
+  font-family:var(--font-body);font-size:15.5px;color:var(--text);
+  background:var(--slot);border:1px solid var(--line);border-radius:12px;padding:14px 15px;
+  transition:border-color .15s,background .15s,transform .08s;
+}
+.opt:hover{border-color:var(--primary-dim)}
+.opt:active{transform:scale(.995)}
+.opt .key{
+  font-family:var(--font-ui);font-weight:700;font-size:14px;
+  width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:grid;place-items:center;
+  background:var(--surface2);border:1px solid var(--line);color:var(--muted);transition:all .15s;
+}
+.opt.sel{border-color:var(--primary);background:rgba(55,224,200,.07)}
+.opt.sel .key{background:var(--primary);color:#04211d;border-color:var(--primary)}
+.opt.correct{border-color:var(--good-line);background:var(--good-bg)}
+.opt.correct .key{background:var(--good);color:#022;border-color:var(--good)}
+.opt.wrong{border-color:var(--bad-line);background:var(--bad-bg)}
+.opt.wrong .key{background:var(--bad);color:#2a0008;border-color:var(--bad)}
+.opt.locked{cursor:default}
+.opt.locked:hover{border-color:var(--line)}
+.opt.locked.correct:hover{border-color:var(--good-line)}
+.opt.locked.wrong:hover{border-color:var(--bad-line)}
+.opt .mark{margin-left:auto;font-weight:700;font-size:18px;opacity:0;transition:opacity .2s}
+.opt.correct .mark{opacity:1;color:var(--good)}
+.opt.wrong .mark{opacity:1;color:var(--bad)}
+
+/* ---------- Order / drag ---------- */
+.builder{margin-top:6px}
+.track{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 9px;
+  padding:6px 2px;
+}
+.track .conj{font-family:var(--font-body);font-size:15.5px;color:var(--muted);font-style:italic;padding:0 2px}
+.slot{
+  min-width:74px;height:42px;border-radius:10px;
+  border:1.5px dashed var(--line);background:var(--slot);
+  display:inline-flex;align-items:center;justify-content:center;padding:3px;
+  transition:border-color .15s,background .15s;
+}
+.slot.drop-target{border-color:var(--primary);background:rgba(55,224,200,.10)}
+.slot .tile{margin:0}
+.wordbank{
+  display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;padding:14px;
+  background:rgba(10,16,32,.6);border:1px solid var(--line-soft);border-radius:12px;min-height:62px;
+  transition:border-color .15s,background .15s;
+}
+.wordbank.drop-target{border-color:var(--primary);background:rgba(55,224,200,.06)}
+.wordbank.empty-hint::before{content:"把方塊都拖進上方空格";color:var(--muted2);font-size:13px;align-self:center;margin:auto}
+.tile{
+  font-family:var(--font-ui);font-weight:600;font-size:15px;letter-spacing:.2px;
+  padding:9px 14px;border-radius:10px;cursor:grab;user-select:none;touch-action:none;
+  color:var(--text);background:linear-gradient(180deg,#243056,#1b2545);
+  border:1px solid #34406b;box-shadow:0 4px 0 #11192f,0 8px 16px -10px rgba(0,0,0,.7);
+  transition:transform .08s,box-shadow .12s,border-color .12s;
+}
+.tile:hover{border-color:var(--primary-dim)}
+.tile:active{cursor:grabbing}
+.tile.dragging{opacity:.35}
+.tile.drag-clone{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;cursor:grabbing;
+  box-shadow:0 12px 30px -8px rgba(0,0,0,.8);transform-origin:center;will-change:transform}
+.builder.locked .tile{cursor:default;box-shadow:0 2px 0 #11192f}
+.builder.locked .slot{border-style:solid}
+.slot.ok{border-color:var(--good-line);background:var(--good-bg)}
+.slot.no{border-color:var(--bad-line);background:var(--bad-bg)}
+.tinyhint{font-size:12.5px;color:var(--muted2);margin-top:10px}
+
+/* ---------- Open ---------- */
+textarea{
+  width:100%;min-height:108px;resize:vertical;font-family:var(--font-body);font-size:15.5px;
+  color:var(--text);background:var(--slot);border:1px solid var(--line);border-radius:12px;
+  padding:13px 14px;line-height:1.6;margin-top:4px;
+}
+textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+textarea:disabled{opacity:.8}
+.wordcount{font-size:12px;color:var(--muted2);text-align:right;margin-top:6px;font-family:var(--font-ui)}
+
+/* ---------- Feedback ---------- */
+.feedback{margin-top:16px;border-radius:12px;padding:14px 15px;font-size:14.5px;line-height:1.7;
+  border:1px solid var(--line);background:var(--slot);animation:rise .3s both}
+.feedback .verdict{font-family:var(--font-ui);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.feedback.right{border-color:var(--good-line);background:var(--good-bg)}
+.feedback.right .verdict{color:var(--good)}
+.feedback.wrong{border-color:var(--bad-line);background:var(--bad-bg)}
+.feedback.wrong .verdict{color:var(--bad)}
+.feedback .ans{color:#cdd6ee;margin-bottom:6px}
+.feedback .ans b{color:var(--text);font-family:var(--font-ui)}
+.feedback .why{color:var(--muted)}
+.feedback .why .lab{color:var(--primary);font-weight:600}
+.model{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.07)}
+.model .verdict{color:var(--gold)}
+
+/* ---------- Buttons / footer ---------- */
+.footer{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.btn{
+  font-family:var(--font-ui);font-weight:700;font-size:15px;letter-spacing:.4px;cursor:pointer;
+  border:none;border-radius:12px;padding:14px 22px;transition:transform .08s,filter .15s,opacity .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,var(--primary),var(--primary-dim));color:#04211d;
+  box-shadow:0 8px 22px -10px var(--primary)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--primary-dim)}
+.btn.good{background:linear-gradient(180deg,var(--good),#1f9d72);color:#022}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad-line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:disabled:active{transform:none}
+.footer .grow{flex:1}
+
+/* ---------- Bottom navigation ---------- */
+.navbar{display:flex;align-items:center;gap:12px;margin-top:14px;
+  background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:10px 12px}
+.navpos{flex:1;text-align:center;font-family:var(--font-ui);font-weight:600;font-size:13px;
+  letter-spacing:1px;color:var(--muted2)}
+.navbtn{font-family:var(--font-ui);font-weight:700;font-size:14px;letter-spacing:.4px;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface2);color:var(--text);white-space:nowrap;
+  border-radius:11px;padding:11px 18px;transition:transform .08s,filter .15s,opacity .15s,border-color .15s}
+.navbtn:hover{border-color:var(--primary-dim)}
+.navbtn:active{transform:translateY(1px)}
+.navbtn.primary{background:linear-gradient(180deg,var(--primary),var(--primary-dim));color:#04211d;border-color:transparent;
+  box-shadow:0 8px 22px -12px var(--primary)}
+.navbtn.primary:hover{filter:brightness(1.06)}
+.navbtn.ghost{background:transparent}
+.navbtn:disabled{opacity:.35;cursor:not-allowed}
+.navbtn:disabled:active{transform:none}
+
+/* ---------- Start / Results ---------- */
+.hero{text-align:center;padding:30px 22px 26px}
+.hero h1{font-family:var(--font-ui);font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:.3px}
+.hero h1 span{color:var(--primary)}
+.hero .sub{color:var(--muted);font-size:15px;max-width:46ch;margin:0 auto 22px}
+.typegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 auto 26px;max-width:520px}
+.tcard{background:var(--slot);border:1px solid var(--line);border-radius:12px;padding:15px 12px;text-align:center}
+.tcard .n{font-family:var(--font-ui);font-size:24px;font-weight:700;color:var(--primary)}
+.tcard .t{font-size:12.5px;color:var(--muted);margin-top:4px}
+.scorering{position:relative;width:180px;height:180px;margin:6px auto 16px}
+.scorering svg{transform:rotate(-90deg)}
+.scorering .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.scorering .val .pct{font-family:var(--font-ui);font-size:44px;font-weight:700;line-height:1}
+.scorering .val .lab{font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.resultsum{font-size:16px;color:var(--muted);text-align:center;margin-bottom:8px}
+.resultsum b{color:var(--text)}
+.review{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.rh{font-family:var(--font-ui);font-weight:700;font-size:14px;letter-spacing:1px;color:var(--muted2);text-transform:uppercase;margin:6px 2px 0}
+.ritem{display:flex;gap:12px;background:var(--slot);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px}
+.ritem .ic{flex:0 0 26px;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:15px;font-family:var(--font-ui)}
+.ritem.ok .ic{background:var(--good-bg);color:var(--good);border:1px solid var(--good-line)}
+.ritem.no .ic{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-line)}
+.ritem .body{flex:1;min-width:0}
+.ritem .q{font-size:14px;color:#cdd6ee;font-weight:600;margin-bottom:3px}
+.ritem .a{font-size:13px;color:var(--muted)}
+.ritem .a b{color:var(--text)}
+.center{text-align:center}
+
+@media (max-width:520px){
+  .wrap{padding:16px 12px 56px}
+  .card{padding:20px 16px}
+  .hero h1{font-size:25px}
+  .typegrid{gap:8px}
+  .qtext{font-size:16.5px}
+  .btn{flex:1;text-align:center}
+  .footer .grow{display:none}
+  .navbtn{padding:11px 13px;font-size:13px}
+  .navbar{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   QUESTION BANK  (來源:Elite_114_2_Exam Review.pptx)
+   type: 'mc' 選擇 | 'order' 句子重組(拖曳) | 'open' 開放寫作(自評)
+   ============================================================ */
+const QUESTIONS = [
+  /* ---- Slide 2 ---- */
+  {
+    type:'mc', badge:'文法 · that',
+    passage:'<span class="topic">"The study concluded (1) that structural scaffolding significantly reduces cognitive load during syntax acquisition. Furthermore, the data indicates (2) that peer-led instruction yields higher retention rates over a sixteen-week."</span>',
+    question:'In the passage, which \u2018that\u2019 can be deleted?',
+    options:['only (1)','only (2)','both'],
+    answer:'both',
+    why:'兩個 that 都接在 conclude / indicate 後面,引導「受詞名詞子句」(object clause)。這類由常見傳達動詞帶出的 that,在英文中都可以省略,所以 (1)(2) 皆可刪 → both。'
+  },
+  /* ---- Slide 3-1 ---- */
+  {
+    type:'mc', badge:'修辭 · 暗喻',
+    question:'Which of the following sentences contains a metaphor?',
+    options:[
+      "The teacher's voice was as sharp as a razor.",
+      "The city streets were a labyrinth that swallowed all the newcomers.",
+      "Her eyes sparkled like diamonds in the dim light.",
+      "The engine purred like a content cat."
+    ],
+    answer:"The city streets were a labyrinth that swallowed all the newcomers.",
+    why:'用 as…as 或 like 做比較的是「明喻 (simile)」—— a、c、d 都是。只有 b 直接斷定街道「就是」迷宮,沒有 like/as,屬於「暗喻 (metaphor)」。'
+  },
+  /* ---- Slide 3-2 ---- */
+  {
+    type:'mc', badge:'修辭 · 暗喻',
+    passage:'\u201CThe new tech startup completely dominated the market within months. Competitors scrambled to survive, and old industries were disrupted overnight. The startup was ________.\u201D',
+    question:'Which metaphor best fits the blank?',
+    options:[
+      'a drop in the ocean',
+      'a tidal wave reshaping the landscape',
+      'a blank canvas',
+      'a sleeping puppy'
+    ],
+    answer:'a tidal wave reshaping the landscape',
+    why:'文意是新創「徹底主宰市場、一夕顛覆舊產業」。「重塑地貌的海嘯」最能傳達這種壓倒性的破壞力。a=微不足道、c=尚未開始、d=溫和無害,都與文意相反。'
+  },
+  /* ---- Slide 3-3 ---- */
+  {
+    type:'mc', badge:'修辭 · 暗喻',
+    question:'Which metaphor best describes a mind burdened by a massive secret?',
+    options:[
+      'His mind was holding onto a secret like a tight fist.',
+      'His mind was a locked chest buried under heavy stones.',
+      'Secrets flew through his mind as fast as arrows.',
+      'His mind felt like it was keeping an ordinary secret.'
+    ],
+    answer:'His mind was a locked chest buried under heavy stones.',
+    why:'「上鎖的箱子」對應祕密被封藏,「沉重石塊」對應被壓垮的負擔感,完整呼應「被巨大祕密壓垮」。a、c 用 like/as 是明喻;d 的 "ordinary" 與「massive(巨大)」矛盾。'
+  },
+  /* ---- Slide 4-1 ---- */
+  {
+    type:'order', badge:'句子重組',
+    aLine:'Did you remember to send the email invitation for the conference?',
+    bParts:[
+      {t:'text', v:'Yes,'},
+      {t:'slots', answer:['I','have','sent','it','after','lunch']},
+      {t:'text', v:'.'}
+    ],
+    bank:['sent','after','it','I','lunch','have','finished'],
+    why:'回答「是否已寄出邀請函」用現在完成式:I have sent it after lunch.(have + p.p. 表示動作已完成)。多出來的字是 finished。'
+  },
+  /* ---- Slide 4-2 ---- */
+  {
+    type:'order', badge:'句子重組',
+    aLine:'Which platform do we need to stand on for the train?',
+    bParts:[
+      {t:'slots', answer:['train','that','we','board','arrives']},
+      {t:'text', v:'near'},
+      {t:'slots', answer:['the','digital','sign']},
+      {t:'text', v:'.'}
+    ],
+    bank:['the','train','we','digital','that','board','sign','arrives'],
+    why:'模範答案:(The) train that we board arrives near the digital sign. 用關係子句 that we board(我們要搭的)修飾主詞 train,主要動詞是 arrives,地點是 near the digital sign(電子看板旁)。月台就由「我們要搭的那班車停靠的位置」來指明。(原字庫只給一個 the,故句首冠詞省略;near 後 3 格放 the / digital / sign。)'
+  },
+  /* ---- Slide 4-3 ---- */
+  {
+    type:'order', badge:'句子重組',
+    aLine:'What did the manager ask you during the interview?',
+    bParts:[
+      {t:'slots', answer:['she','wanted','to','know','which','position']},
+      {t:'text', v:"I'm applying for."}
+    ],
+    bank:['she','to','positions','wanted','know','which','position'],
+    why:'間接問句:She wanted to know which position I\u2019m applying for.(wanted to know + 名詞子句 which position…)。因為是「哪一個職位」用單數 position,多出來的字是複數 positions。'
+  },
+  /* ---- Slide 5-1 ---- */
+  {
+    type:'mc', badge:'段落 · 主題句',
+    passage:'Topic sentence: <span class="topic">\u201CChronic stress can significantly impair a person\u2019s physical health.\u201D</span><br><br>Body: When individuals face difficult situations, they may experience increasing heart rates or persistent fatigue. Over time, this physical strain can weaken the immune system and cause frequent illnesses. Medical advancements have extended the average life expectancy worldwide. Therefore, developing healthy coping mechanisms can greatly protect their physical well-being.',
+    question:'Which sentence does NOT support the topic sentence?',
+    options:[
+      'When individuals face difficult situations, they may experience increasing heart rates or persistent fatigue.',
+      'Over time, this physical strain can weaken the immune system and cause frequent illnesses.',
+      'Medical advancements have extended the average life expectancy worldwide.',
+      'Developing healthy coping mechanisms can greatly protect their physical well-being.'
+    ],
+    answer:'Medical advancements have extended the average life expectancy worldwide.',
+    why:'主題句談的是「慢性壓力會損害身體健康」。這句卻在講「醫療進步延長了壽命」,跟壓力毫無關係 → 離題,不支持主題句。其餘三句都緊扣壓力對身體的影響。'
+  },
+  /* ---- Slide 5-4 ---- */
+  {
+    type:'mc', badge:'段落 · 動詞形式',
+    passage:'\u201C\u2026this physical strain <b>can weaken</b> the immune system <b>and ____ </b>frequent illnesses or extended recovery times.\u201D',
+    question:'What is the correct verb form for the blank?',
+    options:['cause','causes','causing','to cause'],
+    answer:'cause',
+    why:'主詞 this physical strain 後接 can weaken … and (can) ____,空格動詞同樣受助動詞 can 管轄,要用「原形」並與 weaken 平行 → cause。'
+  },
+  /* ---- Slide 6-1 ---- */
+  {
+    type:'mc', badge:'論點 · 立場',
+    passage:'\u2460 <span class="topic">\u201CChronic stress acts as a destructive force that damages long-term physical health and reduces overall quality of life.\u201D</span><br><br>\u2461 <span class="topic">\u201CManaged stress can function as a motivational tool that drives personal productivity and builds resilience.\u201D</span>',
+    question:'What stance do the two topic sentences present?',
+    options:['Agree','Disagree','Partially agree'],
+    answer:'Partially agree',
+    why:'關鍵在限定詞:第①句談的是 CHRONIC(慢性)壓力 → 有害;第②句談的是 MANAGED(管理得當)的壓力 → 有益。兩句針對「不同類型」的壓力,並非完全對立,而是「視情況而定」→ 部分同意 (Partially agree)。'
+  },
+  /* ---- Slide 5-2 (open) ---- */
+  {
+    type:'open', badge:'開放題 · 自評',
+    question:'Provide at least one example of a difficult situation using \u201Csuch as\u2026\u201D',
+    placeholder:'When individuals face difficult situations, such as …',
+    model:'…such as sitting a high-stakes job interview, coping with a sudden financial crisis, or racing to meet a tight project deadline.',
+    tip:'重點:such as 後面接「名詞/名詞片語」(不接完整句子),列 2–3 個具體情境最自然。'
+  },
+  /* ---- Slide 5-3 (open) ---- */
+  {
+    type:'open', badge:'開放題 · 自評',
+    question:'Insert a short example / anecdote / personal experience to illustrate: \u201Cwhen individuals face difficult situations, they may experience elevated heart rates or persistent fatigue.\u201D',
+    placeholder:'For example, …',
+    model:'For example, the night before my licensing exam, my heart was pounding so hard that I lay awake for hours and woke up completely drained.',
+    tip:'重點:用 For example / For instance 帶出一個具體、有畫面的個人經驗,並具體寫出「心跳加快或疲憊」的感受。'
+  },
+  /* ---- Slide 6-2 (open) ---- */
+  {
+    type:'open', badge:'開放題 · 自評',
+    question:'Write a conclusion of 50\u201380 words by combining and paraphrasing the two topic sentences above.',
+    placeholder:'Write your 50\u201380 word conclusion here…',
+    model:'Although chronic stress can act as a destructive force that harms long-term physical health, stress that is properly managed may instead become a motivational tool that boosts productivity and builds resilience. The crucial difference lies not in stress itself but in how we respond to it. By developing healthy coping strategies, we can limit its damage while harnessing its energy to grow stronger and more capable. (約 65 字)',
+    tip:'重點:① 改寫(不照抄)兩句主題句 ② 用 Although / however 等連接詞點出對比 ③ 收一個「如何回應壓力才是關鍵」的整合結論 ④ 控制在 50–80 字。'
+  }
+];
+
+const KEYS = ['A','B','C','D','E'];
+const norm = s => String(s).trim().toLowerCase().replace(/\s+/g,' ');
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+let state;
+const wrap = document.getElementById('wrap');
+
+/* ===================== SCREENS ===================== */
+function startScreen(){
+  const nMC = QUESTIONS.filter(q=>q.type==='mc').length;
+  const nOrd = QUESTIONS.filter(q=>q.type==='order').length;
+  const nOpen = QUESTIONS.filter(q=>q.type==='open').length;
+  wrap.innerHTML = `
+    <div class="hud">
+      <div class="brand"><span class="dot"></span><div>Exam Review<small>Elite 114-2 · English</small></div></div>
+      <div class="spacer"></div>
+      <span class="chip">${QUESTIONS.length} 題</span>
+    </div>
+    <div class="card hero">
+      <h1>英文複習<span>互動測驗</span></h1>
+      <p class="sub">每次作答<strong>順序隨機</strong>,選擇題用點選、句子重組用<strong>拖曳方塊</strong>。答完即時統計對錯與分數,答錯會附上中文解析。</p>
+      <div class="typegrid">
+        <div class="tcard"><div class="n">${nMC}</div><div class="t">選擇題</div></div>
+        <div class="tcard"><div class="n">${nOrd}</div><div class="t">句子重組</div></div>
+        <div class="tcard"><div class="n">${nOpen}</div><div class="t">寫作自評</div></div>
+      </div>
+      <button class="btn primary" id="startBtn">開始測驗 →</button>
+    </div>`;
+  document.getElementById('startBtn').onclick = beginQuiz;
+}
+
+function beginQuiz(){
+  state = {
+    order: shuffle(QUESTIONS.map((_,i)=>i)),
+    idx: 0,
+    frontier: 0,   // index of the first not-yet-answered question
+    ans: {},       // idx -> result record
+    snap: {}       // idx -> answered card HTML snapshot
+  };
+  show();
+}
+
+function answeredCount(){ return Object.keys(state.ans).length; }
+function correctCount(){ return Object.values(state.ans).filter(r=>r.isRight).length; }
+function wrongCount(){ return answeredCount()-correctCount(); }
+
+function hud(){
+  const total = QUESTIONS.length;
+  const pos = state.idx+1;
+  const pct = Math.round((correctCount()/total)*100);
+  return `
+    <div class="hud">
+      <div class="brand"><span class="dot"></span><div>Exam Review<small>Elite 114-2 · English</small></div></div>
+      <div class="spacer"></div>
+      <div class="counters">
+        <span class="chip">第 <b>${pos}</b>/${total} 題</span>
+        <span class="chip good">答對 <b>${correctCount()}</b></span>
+        <span class="chip bad">答錯 <b>${wrongCount()}</b></span>
+        <span class="chip score">得分 <b>${pct}</b></span>
+      </div>
+    </div>
+    <div class="progress"><i style="width:${(answeredCount()/total)*100}%"></i></div>`;
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[state.order[state.idx]];
+  if(q.type==='mc') renderMC(q);
+  else if(q.type==='order') renderOrder(q);
+  else renderOpen(q);
+  wrap.insertAdjacentHTML('beforeend', navHTML());
+  bindNav();
+}
+
+/* render current index: snapshot if already answered, else fresh interactive */
+function show(){
+  if(state.idx < state.frontier && state.snap[state.idx]!=null){
+    wrap.innerHTML = hud() + state.snap[state.idx] + navHTML();
+    bindNav();
+  } else {
+    renderQuestion();
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* previous / next navigation bar */
+function navHTML(){
+  const total = QUESTIONS.length;
+  const cur = state.idx;
+  const answered = cur < state.frontier;          // current question already graded?
+  const isLast = cur === total-1;
+  const fwdLabel = isLast ? '查看成績 →' : '下一題 →';
+  const fwdCls = isLast ? 'navbtn primary' : 'navbtn';
+  return `
+    <div class="navbar">
+      <button class="navbtn ghost" id="navPrev" ${cur===0?'disabled':''}>← 上一題</button>
+      <span class="navpos">${cur+1} / ${total}</span>
+      <button class="${fwdCls}" id="navNext" ${answered?'':'disabled'}>${fwdLabel}</button>
+    </div>`;
+}
+
+function bindNav(){
+  const p = document.getElementById('navPrev');
+  if(p) p.onclick = ()=>{ if(state.idx>0){ state.idx--; show(); } };
+  const n = document.getElementById('navNext');
+  if(n) n.onclick = ()=>{
+    if(state.idx >= state.frontier) return;       // must answer current question first
+    if(state.idx === QUESTIONS.length-1){ resultsScreen(); }
+    else { state.idx++; show(); }
+  };
+}
+
+/* ===================== MULTIPLE CHOICE ===================== */
+function renderMC(q){
+  const opts = shuffle(q.options);
+  wrap.innerHTML = hud() + `
+    <div class="card">
+      <div class="qhead"><span class="badge">${q.badge}</span><span class="qno">Q${state.idx+1}</span></div>
+      ${q.passage?`<div class="passage">${q.passage}</div>`:''}
+      <div class="qtext">${q.question}</div>
+      <div class="options" id="opts">
+        ${opts.map((o,i)=>`
+          <button class="opt" data-val="${encodeURIComponent(o)}">
+            <span class="key">${KEYS[i]}</span>
+            <span class="lbl">${o}</span>
+            <span class="mark"></span>
+          </button>`).join('')}
+      </div>
+      <div id="fb"></div>
+      <div class="footer">
+        <div class="grow"></div>
+        <button class="btn primary" id="act" disabled>檢查答案</button>
+      </div>
+    </div>`;
+
+  let selected = null;
+  const optEls = [...wrap.querySelectorAll('.opt')];
+  const act = document.getElementById('act');
+  optEls.forEach(el=>{
+    el.onclick = ()=>{
+      if(el.classList.contains('locked')) return;
+      optEls.forEach(o=>o.classList.remove('sel'));
+      el.classList.add('sel');
+      selected = decodeURIComponent(el.dataset.val);
+      act.disabled = false;
+    };
+  });
+
+  act.onclick = ()=>{
+    const isRight = norm(selected)===norm(q.answer);
+    optEls.forEach(el=>{
+      el.classList.add('locked');
+      const val = decodeURIComponent(el.dataset.val);
+      if(norm(val)===norm(q.answer)){ el.classList.add('correct'); el.querySelector('.mark').textContent='✓'; }
+      else if(val===selected){ el.classList.add('wrong'); el.querySelector('.mark').textContent='✕'; }
+    });
+    showFeedback(isRight, q, {your:selected, correct:q.answer});
+    gradeCurrent(isRight, q, {your:selected, correct:q.answer});
+  };
+}
+
+/* ===================== ORDER (DRAG) ===================== */
+function renderOrder(q){
+  const bankWords = shuffle(q.bank);
+  let slotCount = 0;
+  const partsHTML = q.bParts.map(p=>{
+    if(p.t==='text') return `<span class="conj">${p.v}</span>`;
+    const cells = p.answer.map(()=>{ const idx=slotCount++; return `<div class="slot" data-slot="${idx}"></div>`; }).join('');
+    return cells;
+  }).join('');
+
+  wrap.innerHTML = hud() + `
+    <div class="card">
+      <div class="qhead"><span class="badge alt">${q.badge}</span><span class="qno">Q${state.idx+1}</span></div>
+      <div class="qtext" style="font-weight:600">Arrange the words in the correct order.</div>
+      <div class="dialogue" style="margin-bottom:12px"><span class="who">A:</span>${q.aLine}</div>
+      <div class="builder" id="builder">
+        <div class="dialogue"><span class="who">B:</span>
+          <span class="track" id="track">${partsHTML}</span>
+        </div>
+        <div class="wordbank" id="bank">
+          ${bankWords.map((w,i)=>`<span class="tile" data-uid="t${i}" data-token="${encodeURIComponent(w)}">${w}</span>`).join('')}
+        </div>
+        <div class="tinyhint">把下方方塊<strong>拖曳</strong>到空格(或直接點一下也會自動填入;點已放好的方塊可收回)。有時會多出一個用不到的字。</div>
+      </div>
+      <div id="fb"></div>
+      <div class="footer">
+        <div class="grow"></div>
+        <button class="btn primary" id="act" disabled>檢查答案</button>
+      </div>
+    </div>`;
+
+  const builder = document.getElementById('builder');
+  const act = document.getElementById('act');
+  const updateReady = ()=>{
+    const filled = [...builder.querySelectorAll('.slot')].every(s=>s.querySelector('.tile'));
+    act.disabled = !filled;
+  };
+  setupDnD(builder, updateReady);
+  updateReady();
+
+  act.onclick = ()=>{
+    builder.classList.add('locked');
+    // build answer arrays per slots-part
+    let cursor=0, allRight=true;
+    const userSeq=[];
+    q.bParts.forEach(p=>{
+      if(p.t!=='slots') return;
+      p.answer.forEach((ans,k)=>{
+        const slot = builder.querySelector(`[data-slot="${cursor}"]`);
+        const tile = slot.querySelector('.tile');
+        const tok = tile ? decodeURIComponent(tile.dataset.token) : '';
+        userSeq.push(tok||'—');
+        const ok = norm(tok)===norm(ans);
+        slot.classList.add(ok?'ok':'no');
+        if(!ok) allRight=false;
+        cursor++;
+      });
+    });
+    const correctSeq = q.bParts.filter(p=>p.t==='slots').flatMap(p=>p.answer);
+    showFeedback(allRight, q, {your:userSeq.join(' '), correct:correctSeq.join(' ')});
+    gradeCurrent(allRight, q, {your:userSeq.join(' '), correct:correctSeq.join(' ')});
+  };
+}
+
+/* drag + tap engine (pointer events; works on touch & mouse) */
+function setupDnD(root, onChange){
+  const bank = root.querySelector('.wordbank');
+  const slots = ()=>[...root.querySelectorAll('.slot')];
+  let drag = null;
+
+  const firstEmpty = ()=> slots().find(s=>!s.querySelector('.tile'));
+  function place(tile, slot){
+    const occ = slot.querySelector('.tile');
+    const from = tile.parentElement;
+    if(occ && occ!==tile){
+      if(from.classList.contains('slot')) from.appendChild(occ);
+      else bank.appendChild(occ);
+    }
+    slot.appendChild(tile);
+    onChange&&onChange();
+  }
+  function toBank(tile){ bank.appendChild(tile); onChange&&onChange(); }
+  function clearHi(){ root.querySelectorAll('.drop-target').forEach(e=>e.classList.remove('drop-target')); }
+  function highlight(x,y){
+    clearHi();
+    const el = document.elementFromPoint(x,y);
+    const t = el && (el.closest('.slot') || el.closest('.wordbank'));
+    if(t && root.contains(t)) t.classList.add('drop-target');
+  }
+
+  root.addEventListener('pointerdown', e=>{
+    if(root.classList.contains('locked')) return;
+    const tile = e.target.closest('.tile');
+    if(!tile) return;
+    e.preventDefault();
+    drag = {tile, clone:null, sx:e.clientX, sy:e.clientY, moved:false, from:tile.parentElement, offX:0, offY:0};
+  });
+  window.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+    if(!drag.moved && Math.hypot(dx,dy)>6){
+      drag.moved=true;
+      const r=drag.tile.getBoundingClientRect();
+      const c=drag.tile.cloneNode(true);
+      c.classList.add('drag-clone');
+      c.style.width=r.width+'px';
+      document.body.appendChild(c);
+      drag.clone=c; drag.offX=drag.sx-r.left; drag.offY=drag.sy-r.top;
+      drag.tile.classList.add('dragging');
+    }
+    if(drag.moved){
+      drag.clone.style.transform=`translate(${e.clientX-drag.offX}px,${e.clientY-drag.offY}px)`;
+      highlight(e.clientX,e.clientY);
+    }
+  }, {passive:false});
+  function endDrag(e){
+    if(!drag) return;
+    const d=drag; drag=null;
+    if(d.clone) d.clone.remove();
+    d.tile.classList.remove('dragging');
+    clearHi();
+    if(!d.moved){ // tap
+      if(d.from.classList.contains('slot')) toBank(d.tile);
+      else { const s=firstEmpty(); if(s) place(d.tile,s); }
+      return;
+    }
+    const el=document.elementFromPoint(e.clientX,e.clientY);
+    const slot = el && el.closest('.slot');
+    const inBank = el && el.closest('.wordbank');
+    if(slot && root.contains(slot)) place(d.tile, slot);
+    else if(inBank && root.contains(inBank)) toBank(d.tile);
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', e=>{ if(drag){ if(drag.clone)drag.clone.remove(); drag.tile.classList.remove('dragging'); clearHi(); drag=null; } });
+}
+
+/* ===================== OPEN (self-grade) ===================== */
+function renderOpen(q){
+  wrap.innerHTML = hud() + `
+    <div class="card">
+      <div class="qhead"><span class="badge alt">${q.badge}</span><span class="qno">Q${state.idx+1}</span></div>
+      ${q.passage?`<div class="passage">${q.passage}</div>`:''}
+      <div class="qtext">${q.question}</div>
+      <textarea id="ta" placeholder="${q.placeholder||''}"></textarea>
+      <div class="wordcount" id="wc">0 words</div>
+      <div id="fb"></div>
+      <div class="footer" id="foot">
+        <div class="grow"></div>
+        <button class="btn primary" id="act">顯示參考解答</button>
+      </div>
+    </div>`;
+
+  const ta = document.getElementById('ta');
+  const wc = document.getElementById('wc');
+  ta.oninput = ()=>{ const n = ta.value.trim()? ta.value.trim().split(/\s+/).length : 0; wc.textContent = n+' words'; };
+
+  document.getElementById('act').onclick = ()=>{
+    ta.disabled = true;
+    const fb = document.getElementById('fb');
+    fb.innerHTML = `
+      <div class="feedback model">
+        <div class="verdict">★ 參考解答</div>
+        <div class="ans">${q.model}</div>
+        <div class="why"><span class="lab">提示&nbsp;</span>${q.tip}</div>
+      </div>`;
+    const foot = document.getElementById('foot');
+    foot.innerHTML = `
+      <span class="chip">自我評分:</span>
+      <button class="btn good" id="sgOk">我答對了 ✓</button>
+      <button class="btn bad" id="sgNo">需要再加強 ✕</button>`;
+    const yours = ta.value.trim() || '(未作答)';
+    document.getElementById('sgOk').onclick = ()=> gradeCurrent(true, q, {your:yours, correct:'(開放題)', self:true});
+    document.getElementById('sgNo').onclick = ()=> gradeCurrent(false, q, {your:yours, correct:'(開放題)', self:true});
+  };
+}
+
+/* ===================== FEEDBACK + FLOW ===================== */
+function showFeedback(isRight, q, info){
+  const fb = document.getElementById('fb');
+  fb.innerHTML = `
+    <div class="feedback ${isRight?'right':'wrong'}">
+      <div class="verdict">${isRight?'✓ 答對了':'✕ 答錯了'}</div>
+      ${isRight?'':`<div class="ans">正確答案:<b>${info.correct}</b></div>`}
+      <div class="why"><span class="lab">解析&nbsp;</span>${q.why}</div>
+    </div>`;
+}
+
+let advanceBound = false;
+function gradeCurrent(isRight, q, info){
+  // record once (answers are immutable once graded)
+  if(!state.ans[state.idx]){
+    state.ans[state.idx] = {
+      badge:q.badge, question: q.question || 'Sentence ordering',
+      isRight, your:info.your, correct:info.correct, self:!!info.self
+    };
+  }
+  // finalize the card into a static, locked snapshot for revisits
+  const card = wrap.querySelector('.card');
+  if(card){
+    // textarea .value isn't serialized by outerHTML — bake it in so revisits keep the text
+    card.querySelectorAll('textarea').forEach(t=>{ t.textContent = t.value; });
+    const foot = card.querySelector('.footer');
+    if(foot){
+      if(info.self) foot.innerHTML = `<span class="chip ${isRight?'good':'bad'}" style="font-weight:600">已自評:${isRight?'答對 ✓':'需要加強 ✕'}</span>`;
+      else foot.remove();
+    }
+    state.snap[state.idx] = card.outerHTML;
+  }
+  // push the frontier forward so the next question becomes reachable
+  if(state.idx === state.frontier) state.frontier = state.idx + 1;
+  // re-render current index (now shows the snapshot + active forward button)
+  show();
+}
+
+/* ===================== RESULTS ===================== */
+function resultsScreen(){
+  const total = QUESTIONS.length;
+  const pct = Math.round((correctCount()/total)*100);
+  const C = 2*Math.PI*78;
+  const off = C*(1 - pct/100);
+  const ringColor = pct>=80? 'var(--good)' : pct>=50? 'var(--primary)' : 'var(--bad)';
+  let msg = pct>=80? '表現優異,觀念很穩!' : pct>=50? '不錯,再複習錯題就更穩了。' : '別灰心,把下面的解析看過一遍再挑戰一次!';
+
+  const results = state.order.map((_,i)=>state.ans[i]).filter(Boolean);
+  const wrongs = results.filter(r=>!r.isRight);
+  const rights = results.filter(r=>r.isRight);
+
+  const itemHTML = r => `
+    <div class="ritem ${r.isRight?'ok':'no'}">
+      <div class="ic">${r.isRight?'✓':'✕'}</div>
+      <div class="body">
+        <div class="q">${r.badge}${r.self?' · 自評':''}</div>
+        <div class="a">你的作答:<b>${esc(r.your)}</b>${r.isRight||r.self?'':` &nbsp;·&nbsp; 正解:<b>${esc(r.correct)}</b>`}</div>
+      </div>
+    </div>`;
+
+  wrap.innerHTML = `
+    <div class="hud">
+      <div class="brand"><span class="dot"></span><div>Results<small>Elite 114-2 · English</small></div></div>
+      <div class="spacer"></div>
+      <span class="chip score">得分 <b>${pct}</b></span>
+    </div>
+    <div class="card center">
+      <div class="scorering">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="78" fill="none" stroke="var(--line)" stroke-width="12"/>
+          <circle cx="90" cy="90" r="78" fill="none" stroke="${ringColor}" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" id="ring"/>
+        </svg>
+        <div class="val"><div class="pct" style="color:${ringColor}">${pct}<span style="font-size:20px">%</span></div><div class="lab">SCORE</div></div>
+      </div>
+      <div class="resultsum">總題數 <b>${total}</b> &nbsp;·&nbsp; 答對 <b style="color:var(--good)">${correctCount()}</b> &nbsp;·&nbsp; 答錯 <b style="color:var(--bad)">${wrongCount()}</b></div>
+      <p class="sub" style="color:var(--muted);margin:6px 0 18px">${msg}</p>
+      <div class="footer center" style="justify-content:center">
+        <button class="btn primary" id="again">再做一次(重新隨機)</button>
+      </div>
+
+      <div class="review">
+        ${wrongs.length?`<div class="rh">需要加強 (${wrongs.length})</div>${wrongs.map(itemHTML).join('')}`:''}
+        ${rights.length?`<div class="rh">答對題目 (${rights.length})</div>${rights.map(itemHTML).join('')}`:''}
+      </div>
+    </div>`;
+
+  requestAnimationFrame(()=>{ const ring=document.getElementById('ring'); if(ring){ ring.style.transition='stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)'; ring.style.strokeDashoffset=off.toFixed(1);} });
+  document.getElementById('again').onclick = ()=>{ beginQuiz(); };
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* boot */
+startScreen();
+</script>
+</body>
+</html>
